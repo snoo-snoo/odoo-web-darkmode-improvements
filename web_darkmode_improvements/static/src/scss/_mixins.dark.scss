@@ -1,0 +1,66 @@
+// =============================================================================
+// Dark Mode UI Improvements - Reusable SCSS Mixins
+// =============================================================================
+
+// Applies the standard elevated dark-mode surface to an editable control
+// without altering existing sizing or layout spacing.
+@mixin wdi-input-surface($bg: var(--wdi-input-bg), $border: var(--wdi-input-border), $radius: $wdi-input-border-radius) {
+    background-color: $bg;
+    border: $input-border-width solid $border;
+    border-radius: $radius;
+    color: var(--wdi-input-color);
+    transition: $wdi-input-transition;
+}
+
+@mixin wdi-input-hover() {
+    background-color: var(--wdi-input-bg-hover);
+    border-color: var(--wdi-input-border-hover);
+}
+
+@mixin wdi-input-focus() {
+    background-color: var(--wdi-input-bg-focus);
+    border-color: var(--wdi-input-border-focus);
+    box-shadow: 0 0 0 2px var(--wdi-input-focus-ring);
+    outline: none;
+}
+
+@mixin wdi-input-required() {
+    border-bottom-color: var(--wdi-input-border-required);
+    box-shadow: inset 0 -1px 0 0 var(--wdi-input-border-required);
+}
+
+@mixin wdi-input-invalid() {
+    background-color: var(--wdi-input-bg-invalid);
+    border-color: var(--wdi-input-border-invalid);
+}
+
+@mixin wdi-input-invalid-focus() {
+    background-color: var(--wdi-input-bg-invalid);
+    border-color: var(--wdi-input-border-invalid);
+    box-shadow: 0 0 0 2px var(--wdi-input-focus-ring-invalid);
+    outline: none;
+}
+
+@mixin wdi-input-disabled() {
+    background-color: var(--wdi-input-bg-disabled);
+    border-color: var(--wdi-input-border-disabled);
+    color: var(--wdi-input-disabled-color);
+    box-shadow: none;
+}
+
+// Neutralizes inner nested `.o_input` controls inside composite inputs
+// (Many2Many tags, Monetary, SearchBar) so only the outer frame is elevated.
+@mixin wdi-input-inner-reset() {
+    background-color: transparent;
+    border-color: transparent;
+    border-width: 0;
+    box-shadow: none;
+    border-radius: 0;
+
+    &:hover,
+    &:focus {
+        background-color: transparent;
+        border-color: transparent;
+        box-shadow: none;
+    }
+}

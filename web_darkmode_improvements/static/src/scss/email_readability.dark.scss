@@ -1,0 +1,140 @@
+// =============================================================================
+// Dark Mode UI Improvements - Incoming HTML Email & Chatter Readability
+// =============================================================================
+// Loaded exclusively inside `web.assets_web_dark`.
+// Provides zero-flash baseline dark-mode readability rules for incoming HTML
+// emails rendered in:
+//   - Chatter rich bodies (`.o-mail-Message-richBody` & `.o-mail-Message-body`)
+//   - Readonly HTML fields (`.o_field_html .o_readonly`)
+//   - Editable HTML fields such as Helpdesk ticket descriptions, CRM leads,
+//     and Project tasks (`.o_field_html .note-editable`), explicitly excluding
+//     outgoing email composers, email templates, and mass mailings.
+//
+// Runtime contrast adaptation for arbitrary inline hex/rgb/hsl colors,
+// Shadow DOM email bodies (`message_type` containing `email`), and sandboxed
+// `iframe.o_readonly` previews is handled non-destructively by
+// `darkmode_email_readability.js` using the same `--wdi-email-*` CSS variables.
+
+// Shared mixin for structural readability inside rendered email/HTML bodies.
+// Preserves bold, italic, font sizes, lists, tables, images, and signatures.
+@mixin wdi-email-content-readability() {
+    color: var(--wdi-email-text);
+
+    // Ensure links remain clearly distinguishable in dark mode
+    a:not(.btn):not(.o_mail_redirect):not(.o_channel_redirect):not(.o_message_redirect_transformed):not(.o-discuss-mention) {
+        color: var(--wdi-email-link);
+
+        &:hover,
+        &:focus {
+            color: var(--wdi-email-link-hover);
+        }
+
+        &:visited {
+            color: var(--wdi-email-link-visited);
+        }
+    }
+
+    // Immediate CSS fallback for common explicit black / dark text inline styles
+    // and legacy `<font color>` attributes (zero flash before JS pass).
+    // Uses `:is(...)` to avoid Sass selector Cartesian expansion and `^=` / `;`
+    // prefixes so `background-color:` / `border-color:` are never matched.
+    // `!important` is technically required to beat inline `style="..."` without
+    // mutating stored HTML.
+    :is(
+        font[color="#000" i],
+        font[color="#000000" i],
+        font[color="000000" i],
+        font[color="black" i],
+        font[color="windowtext" i],
+        [style^="color: #000" i],
+        [style^="color:#000" i],
+        [style*="; color: #000" i],
+        [style*=";color: #000" i],
+        [style*=";color:#000" i],
+        [style*="; color:#000" i],
+        [style^="color: black" i],
+        [style^="color:black" i],
+        [style*="; color: black" i],
+        [style*=";color:black" i],
+        [style^="color: rgb(0, 0, 0)" i],
+        [style^="color:rgb(0,0,0)" i],
+        [style*="; color: rgb(0, 0, 0)" i],
+        [style*=";color:rgb(0,0,0)" i],
+        [style^="color: windowtext" i],
+        [style^="color:windowtext" i],
+        [style*="; color: windowtext" i],
+        [style*=";color:windowtext" i]
+    ) {
+        color: var(--wdi-email-text) !important;
+    }
+
+    // Immediate CSS fallback for explicit white / near-white backgrounds
+    :is(
+        [bgcolor="#fff" i],
+        [bgcolor="#ffffff" i],
+        [bgcolor="ffffff" i],
+        [bgcolor="white" i],
+        [style*="background-color: #fff" i],
+        [style*="background-color:#fff" i],
+        [style*="background-color: white" i],
+        [style*="background-color:white" i],
+        [style*="background-color: rgb(255, 255, 255)" i],
+        [style*="background-color:rgb(255,255,255)" i],
+        [style*="background-color: rgb(255,255,255)" i],
+        [style*="background-color: window" i],
+        [style*="background-color:window" i],
+        [style*="background: #fff" i],
+        [style*="background:#fff" i],
+        [style*="background: white" i],
+        [style*="background:white" i],
+        [style*="background: rgb(255, 255, 255)" i],
+        [style*="background:rgb(255,255,255)" i]
+    ) {
+        background-color: transparent !important;
+    }
+
+    // Preserve tables with subtle dark-mode borders
+    :is(table, th, td) {
+        border-color: var(--wdi-email-border);
+    }
+
+    // Quoted replies & horizontal dividers
+    blockquote {
+        border-inline-start-color: var(--wdi-email-quote-border);
+        color: var(--wdi-email-text-muted);
+    }
+
+    hr {
+        border-color: var(--wdi-email-border);
+        opacity: 0.6;
+    }
+
+    // Inline code and preformatted blocks inside emails
+    :is(pre, code) {
+        background-color: var(--wdi-email-code-bg);
+        border-color: var(--wdi-email-border);
+        color: var(--wdi-email-text);
+    }
+
+    // Keep images and signatures intact and responsive
+    img {
+        max-width: 100%;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 1. Chatter Messages (Light DOM bodies, excluding active edit composer)
+// -----------------------------------------------------------------------------
+.o-mail-Message:not(.o-editing) :is(.o-mail-Message-richBody, .o-mail-Message-body:not(:has(.o-mail-Composer))) {
+    @include wdi-email-content-readability;
+}
+
+// -----------------------------------------------------------------------------
+// 2. HTML Fields Across All Modules (Helpdesk, CRM, Sale, Purchase, Project...)
+// -----------------------------------------------------------------------------
+// Explicitly excludes outgoing email composers (`mail.compose.message`),
+// email templates (`mail.template`), and mass mailing editors/previews so
+// outgoing email authoring stays 100% unaffected.
+.o_web_client .o_form_view:not(.o_mail_composer_form_view):not(.o_mail_composer_form):not(.o_mail_template_form_view):not(.o_mass_mailing_form_view) .o_field_html:not(.o_mail_composer_message):not(.o_field_html_composer_message):not(.o_field_html_mail):not(.o_field_mass_mailing_html) :is(.o_readonly, .o-wysiwyg .note-editable, .odoo-editor-editable) {
+    @include wdi-email-content-readability;
+}
