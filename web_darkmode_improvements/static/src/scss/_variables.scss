@@ -10,42 +10,25 @@
 // compiles `web.assets_web_dark` (which includes `web.assets_web`).
 
 // -----------------------------------------------------------------------------
-// 1. Editable Input Surfaces & States (Light Mode)
+// Editable Input Background Surfaces (Light Mode - Background Only, No Borders)
 // -----------------------------------------------------------------------------
 // Form sheets and dialogs render on `$o-view-background-color` (`#FFFFFF` in
 // Light Mode). Mixing a subtle touch of `$o-gray-900` gives editable fields a
-// clean, soft neutral surface that clearly distinguishes them from flat
-// readonly values, lifting back to crisp white on focus.
+// clean neutral background that clearly distinguishes them from flat readonly
+// values while keeping Odoo's native border/underline styling untouched.
 $wdi-light-input-bg: mix($o-gray-900, $o-view-background-color, 4.5%) !default;
-$wdi-light-input-bg-hover: mix($o-gray-900, $o-view-background-color, 7%) !default;
-$wdi-light-input-bg-focus: $o-view-background-color !default;
-$wdi-light-input-bg-disabled: mix($o-gray-900, $o-view-background-color, 6%) !default;
-$wdi-light-input-bg-invalid: mix($o-danger, $o-view-background-color, 8%) !default;
+$wdi-light-input-bg-hover: mix($o-gray-900, $o-view-background-color, 6.5%) !default;
+$wdi-light-input-bg-focus: mix($o-gray-900, $o-view-background-color, 8.5%) !default;
+$wdi-light-input-bg-disabled: mix($o-gray-900, $o-view-background-color, 2.5%) !default;
+$wdi-light-input-bg-invalid: mix($o-danger, $o-view-background-color, 10%) !default;
 
 // Softer tint for large rich-text HTML editors so long-form reading stays airy.
 $wdi-light-editor-bg: mix($o-gray-900, $o-view-background-color, 3%) !default;
-$wdi-light-editor-bg-focus: $o-view-background-color !default;
+$wdi-light-editor-bg-focus: mix($o-gray-900, $o-view-background-color, 5%) !default;
 
 // Crisp white editable cells inside tinted selected rows of editable list views.
 $wdi-light-list-input-bg: $o-view-background-color !default;
 $wdi-light-list-input-bg-focus: $o-view-background-color !default;
-
-// Borders
-$wdi-light-input-border: mix($o-gray-900, $o-view-background-color, 18%) !default;
-$wdi-light-input-border-hover: mix($o-gray-900, $o-view-background-color, 30%) !default;
-$wdi-light-input-border-focus: $o-action !default;
-$wdi-light-input-border-required: $o-input-border-required !default;
-$wdi-light-input-border-invalid: $o-danger !default;
-$wdi-light-input-border-disabled: rgba($o-gray-900, 0.12) !default;
-
-// Subtle focus rings
-$wdi-light-input-focus-ring: rgba($o-action, 0.22) !default;
-$wdi-light-input-focus-ring-invalid: rgba($o-danger, 0.25) !default;
-
-// Text & placeholder contrast
-$wdi-light-input-color: $o-main-text-color !default;
-$wdi-light-input-placeholder-color: rgba($o-main-text-color, 0.48) !default;
-$wdi-light-input-disabled-color: rgba($o-main-text-color, 0.55) !default;
 
 // Native select option surface
 $wdi-light-dropdown-surface-bg: $o-view-background-color !default;
@@ -53,7 +36,7 @@ $wdi-light-dropdown-surface-bg: $o-view-background-color !default;
 // Shared geometry (used by both Light Mode and Dark Mode)
 $wdi-input-border-radius: $o-border-radius !default;
 $wdi-input-border-radius-sm: $o-border-radius-sm !default;
-$wdi-input-transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease !default;
+$wdi-input-transition: background-color 0.12s ease !default;
 
 // Export Light Mode CSS custom properties on `:root` (overridden in Dark Mode
 // by `_variables.dark.scss`).
@@ -67,19 +50,5 @@ $wdi-input-transition: background-color 0.12s ease, border-color 0.12s ease, box
     --wdi-editor-bg-focus: #{$wdi-light-editor-bg-focus};
     --wdi-list-input-bg: #{$wdi-light-list-input-bg};
     --wdi-list-input-bg-focus: #{$wdi-light-list-input-bg-focus};
-
-    --wdi-input-border: #{$wdi-light-input-border};
-    --wdi-input-border-hover: #{$wdi-light-input-border-hover};
-    --wdi-input-border-focus: #{$wdi-light-input-border-focus};
-    --wdi-input-border-required: #{$wdi-light-input-border-required};
-    --wdi-input-border-invalid: #{$wdi-light-input-border-invalid};
-    --wdi-input-border-disabled: #{$wdi-light-input-border-disabled};
-
-    --wdi-input-focus-ring: #{$wdi-light-input-focus-ring};
-    --wdi-input-focus-ring-invalid: #{$wdi-light-input-focus-ring-invalid};
-
-    --wdi-input-color: #{$wdi-light-input-color};
-    --wdi-input-placeholder-color: #{$wdi-light-input-placeholder-color};
-    --wdi-input-disabled-color: #{$wdi-light-input-disabled-color};
     --wdi-dropdown-surface-bg: #{$wdi-light-dropdown-surface-bg};
 }

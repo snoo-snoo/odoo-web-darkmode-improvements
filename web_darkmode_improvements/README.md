@@ -41,10 +41,10 @@ Eigenständiges, wartbares UI-Modul für **Odoo 19 Enterprise** (Odoo.sh), das O
 
 ### 1.2 Verbesserter Kontrast editierbarer Eingabefelder (Light Mode & Dark Mode)
 
-- Alle editierbaren Eingabefelder erhalten sowohl im **Light Mode** als auch im **Dark Mode** einen dezent abgesetzten Hintergrund gegenüber der umgebenden Formular-/Dialogfläche (`$o-view-background-color`), kombiniert mit einer subtilen Umrandung und klaren Zuständen:
-  - **Light Mode:** weicher, heller Neutralton (`#f4f5f5`) auf weißer Formularfläche (`#ffffff`) mit dezentem Rahmen, bei Fokus klar weiß (`#ffffff`) mit Odoo-Aktionsfarbe & Fokus-Ring.
-  - **Dark Mode:** dezent aufgehellte Fläche (`#353944`) auf dunkler Formularfläche (`#262a36`) mit feinem Rahmen und klarem Fokus-Zustand.
-  - **Zustände:** Standard (editierbar), Hover, Focus, Required (`.o_required_modifier`), Invalid (`.o_field_invalid` / `.is-invalid`) und Disabled.
+- Alle editierbaren Eingabefelder erhalten sowohl im **Light Mode** als auch im **Dark Mode** einen dezent abgesetzten Hintergrund gegenüber der umgebenden Formular-/Dialogfläche (`$o-view-background-color`) – **ohne zusätzliche Rahmen/Borders**, sodass Odoos native Unterlinien, Fokus- und Pflichtfeld-Darstellung vollständig erhalten bleiben:
+  - **Light Mode:** weicher, heller Neutralton (`#f5f5f5`) auf weißer Formularfläche (`#ffffff`), bei Hover (`#f0f1f1`) und Fokus (`#eceded`) dezent abgestuft.
+  - **Dark Mode:** dezent aufgehellte Fläche (`#353944`) auf dunkler Formularfläche (`#262a36`), bei Hover (`#3b3e49`) und Fokus (`#3f424d`) klar abgestuft.
+  - **Zustände:** Standard (editierbar), Hover, Focus, Invalid (`.o_field_invalid` / `.is-invalid`) und Disabled.
 - **Readonly-Felder bleiben flach** (kein unnötiger Rahmen oder Kasten-Effekt).
 - **Vollständige Abdeckung aller Feldtypen & Ansichten:**
   - Text, Textarea, Numerisch, Monetary (inkl. Overlay-Wrapper ohne Doppelrahmen)
@@ -120,14 +120,11 @@ Beide Dateien exportieren die einheitlichen CSS Custom Properties (`--wdi-*`) au
 | CSS-Token (`:root`) | Light Mode (`_variables.scss`) | Dark Mode (`_variables.dark.scss`) |
 | --- | --- | --- |
 | `--wdi-input-bg` | `mix($o-gray-900, $o-view-background-color, 4.5%)` | `mix($o-gray-900, $o-view-background-color, 8%)` |
-| `--wdi-input-bg-hover` | `mix($o-gray-900, $o-view-background-color, 7%)` | `mix($o-gray-900, $o-view-background-color, 11%)` |
-| `--wdi-input-bg-focus` | `$o-view-background-color` (`#ffffff`) | `mix($o-gray-900, $o-view-background-color, 13%)` |
-| `--wdi-input-bg-disabled` | `mix($o-gray-900, $o-view-background-color, 6%)` | `mix($o-gray-900, $o-view-background-color, 3%)` |
-| `--wdi-input-bg-invalid` | `mix($o-danger, $o-view-background-color, 8%)` | `mix($o-danger, $wdi-dark-input-bg, 14%)` |
+| `--wdi-input-bg-hover` | `mix($o-gray-900, $o-view-background-color, 6.5%)` | `mix($o-gray-900, $o-view-background-color, 11%)` |
+| `--wdi-input-bg-focus` | `mix($o-gray-900, $o-view-background-color, 8.5%)` | `mix($o-gray-900, $o-view-background-color, 13%)` |
+| `--wdi-input-bg-disabled` | `mix($o-gray-900, $o-view-background-color, 2.5%)` | `mix($o-gray-900, $o-view-background-color, 3%)` |
+| `--wdi-input-bg-invalid` | `mix($o-danger, $o-view-background-color, 10%)` | `mix($o-danger, $wdi-dark-input-bg, 14%)` |
 | `--wdi-editor-bg` | `mix($o-gray-900, $o-view-background-color, 3%)` | `mix($o-gray-900, $o-view-background-color, 5%)` |
-| `--wdi-input-border` | `mix($o-gray-900, $o-view-background-color, 18%)` | `mix($o-gray-900, $o-view-background-color, 20%)` |
-| `--wdi-input-border-hover` | `mix($o-gray-900, $o-view-background-color, 30%)` | `mix($o-gray-900, $o-view-background-color, 32%)` |
-| `--wdi-input-border-focus` | `$o-action` | `$o-action` |
 | `--wdi-email-text` | *(nur Dark Mode)* | `#e6eaf0` |
 | `--wdi-email-text-muted` | *(nur Dark Mode)* | `#b4bcc8` |
 | `--wdi-email-link` | *(nur Dark Mode)* | `#7cc4fa` |

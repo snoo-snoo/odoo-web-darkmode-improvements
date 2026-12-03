@@ -1,13 +1,14 @@
 // =============================================================================
-// UI Improvements - Editable Input Fields (Odoo 19 Enterprise, Light & Dark)
+// UI Improvements - Editable Input Backgrounds (Odoo 19 Enterprise, Light & Dark)
 // =============================================================================
-// Loaded in `web.assets_web` so editable input styling applies consistently in
-// both Light Mode (via `_variables.scss`) and Dark Mode (via
+// Loaded in `web.assets_web` so editable input backgrounds apply consistently
+// in both Light Mode (via `_variables.scss`) and Dark Mode (via
 // `_variables.dark.scss` inside `web.assets_web_dark`), while never leaking
 // into print, portal/website, or PDF report bundles.
-// Distinguishes editable inputs cleanly from flat readonly values across all
-// Odoo modules, dialogs, widgets, and editable list views without altering
-// existing layouts or field dimensions.
+//
+// Sets background surfaces only — no borders are added or overridden, keeping
+// Odoo 19's native border, underline, required, invalid, and layout geometry
+// completely untouched.
 
 // -----------------------------------------------------------------------------
 // 1. Core Odoo `.o_input` Controls (Text, Textarea, Numbers, Dates, M2O, Select)
@@ -19,11 +20,6 @@
     button.o_input,
     .o_tags_input.o_input {
         @include wdi-input-surface;
-
-        &::placeholder {
-            color: var(--wdi-input-placeholder-color);
-            opacity: 1;
-        }
 
         &:hover:not(:disabled):not([readonly]):not(:focus):not(:focus-within) {
             @include wdi-input-hover;
@@ -37,40 +33,17 @@
         &:disabled,
         &.disabled {
             @include wdi-input-disabled;
-            cursor: not-allowed;
         }
     }
 
-    // Add gentle left breathing room on form inputs without disturbing
-    // right-side padding reserved for dropdown carets, datepickers, or
-    // translation buttons.
+    // Add gentle left breathing room so text does not sit flush against the
+    // tinted background edge without disturbing right-side caret/button space.
     .o_form_view .o_field_widget:not(.o_readonly_modifier) {
         input.o_input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="color"]),
         textarea.o_input,
         select.o_input,
         button.o_input {
             padding-inline-start: 6px;
-        }
-
-        // Keep dropdown carets comfortably inset from the visible border
-        .o_input_dropdown .o_dropdown_button,
-        .o_datepicker .o_datepicker_button,
-        .o_select_menu .o_select_menu_caret {
-            right: 6px;
-        }
-    }
-
-    // Odoo hides non-hovered input borders in desktop form views via
-    // `.o_form_view:not(.o_field_highlight) ... --o-input-border-color: transparent`.
-    // Keep our subtle border visible at all times for editable inputs while
-    // preserving higher-priority state colors below.
-    .o_form_view:not(.o_field_highlight) .o_field_widget:not(.o_readonly_modifier):not(.o_field_invalid) {
-        input.o_input:not(:hover):not(:focus):not(:disabled):not([readonly]),
-        textarea.o_input:not(:hover):not(:focus):not(:disabled):not([readonly]),
-        select.o_input:not(:hover):not(:focus):not(:disabled):not([readonly]),
-        button.o_input:not(:hover):not(:focus):not(:disabled),
-        .o_tags_input.o_input:not(:hover):not(:focus-within) {
-            border-color: var(--wdi-input-border);
         }
     }
 
@@ -79,22 +52,16 @@
     input.o_input[readonly],
     textarea.o_input[readonly] {
         background-color: transparent;
-        border-color: transparent;
-        box-shadow: none;
 
         &:hover,
         &:focus {
             background-color: transparent;
-            border-color: transparent;
-            box-shadow: none;
         }
     }
 
     // Preserve transparent background while dragging property fields
     .o_property_dragging input.o_input {
         background-color: transparent;
-        border-color: transparent;
-        box-shadow: none;
     }
 
     // Nested `.o_input` inside another `.o_input` (e.g. composite widgets)
@@ -104,41 +71,22 @@
 }
 
 // -----------------------------------------------------------------------------
-// 2. Field States: Required & Invalid
+// 2. Invalid Field Background Tint
 // -----------------------------------------------------------------------------
-.o_web_client {
-    // Required fields get a crisp bottom accent bar matching Odoo's native cue
-    .o_required_modifier:not(.o_readonly_modifier):not(.o_field_invalid) {
-        > input.o_input:not(:focus):not(:disabled),
-        > textarea.o_input:not(:focus):not(:disabled),
-        > select.o_input:not(:focus):not(:disabled),
-        > button.o_input:not(:focus):not(:disabled),
-        input.o_input:not(:focus):not(:disabled),
-        textarea.o_input:not(:focus):not(:disabled),
-        select.o_input:not(:focus):not(:disabled),
-        button.o_input:not(:focus):not(:disabled),
-        .o_tags_input.o_input:not(:focus-within),
-        .o_select_menu_toggler:not(:focus):not(:disabled) {
-            @include wdi-input-required;
-        }
-    }
+.o_web_client .o_field_invalid {
+    input.o_input,
+    textarea.o_input,
+    select.o_input,
+    button.o_input,
+    .o_tags_input.o_input,
+    .o_select_menu_toggler,
+    .form-control,
+    .form-select {
+        @include wdi-input-invalid;
 
-    // Invalid fields keep Odoo's native danger contrast and red framing
-    .o_field_invalid {
-        input.o_input,
-        textarea.o_input,
-        select.o_input,
-        button.o_input,
-        .o_tags_input.o_input,
-        .o_select_menu_toggler,
-        .form-control,
-        .form-select {
+        &:focus,
+        &:focus-within {
             @include wdi-input-invalid;
-
-            &:focus,
-            &:focus-within {
-                @include wdi-input-invalid-focus;
-            }
         }
     }
 }
@@ -153,11 +101,6 @@
     .form-select {
         @include wdi-input-surface;
 
-        &::placeholder {
-            color: var(--wdi-input-placeholder-color);
-            opacity: 1;
-        }
-
         &:hover:not(:disabled):not([readonly]):not(:focus) {
             @include wdi-input-hover;
         }
@@ -169,44 +112,34 @@
         &:disabled,
         &.disabled {
             @include wdi-input-disabled;
-            cursor: not-allowed;
         }
 
         &[readonly]:not(.o_select_menu_toggler) {
             background-color: var(--wdi-input-bg-disabled);
-            border-color: var(--wdi-input-border-disabled);
-            box-shadow: none;
         }
 
         &.is-invalid {
             @include wdi-input-invalid;
 
             &:focus {
-                @include wdi-input-invalid-focus;
+                @include wdi-input-invalid;
             }
         }
     }
 
-    // Ensure native `<select>` popups stay harmonious and readable across browsers
+    // Ensure native `<select>` popups match the current theme surface
     select.o_input,
     select.form-select,
     select.form-control {
         option,
         optgroup {
             background-color: var(--wdi-dropdown-surface-bg);
-            color: var(--wdi-input-color);
         }
     }
 
-    // Improve visibility of unchecked checkboxes & radio buttons without
-    // overriding Odoo's checked brand/success colors.
+    // Subtle background on unchecked checkboxes & radio buttons
     .form-check-input:not(:checked):not(:indeterminate):not(:disabled) {
         background-color: var(--wdi-input-bg);
-        border-color: var(--wdi-input-border-hover);
-
-        &:hover {
-            border-color: var(--wdi-input-border-focus);
-        }
     }
 }
 
@@ -216,8 +149,8 @@
 
 // 4a. Monetary Field (`web.MonetaryField`)
 // Odoo 19 renders an absolute `<span class="o_input">` overlay for the currency
-// symbol over `<input class="o_input">`. Style the outer flex wrapper as one
-// cohesive box and neutralize the inner elements to avoid double layering.
+// symbol over `<input class="o_input">`. Tint the outer wrapper as one cohesive
+// surface and keep inner elements transparent to avoid double layering.
 .o_web_client .o_field_monetary:not(.o_readonly_modifier) {
     > div:has(> input.o_input) {
         @include wdi-input-surface;
@@ -238,15 +171,11 @@
         }
     }
 
-    &.o_required_modifier:not(.o_field_invalid) > div:has(> input.o_input):not(:focus-within) {
-        @include wdi-input-required;
-    }
-
     &.o_field_invalid > div:has(> input.o_input) {
         @include wdi-input-invalid;
 
         &:focus-within {
-            @include wdi-input-invalid-focus;
+            @include wdi-input-invalid;
         }
     }
 }
@@ -279,26 +208,15 @@
     }
 }
 
-.o_select_menu_menu {
-    border-color: var(--wdi-input-border);
+.o_select_menu_menu .o_select_menu_searchbox input.o_input {
+    @include wdi-input-surface;
 
-    .o_select_menu_searchbox input.o_input {
-        @include wdi-input-surface;
-        padding-inline-start: 22px;
-
-        &:focus {
-            @include wdi-input-focus;
-        }
+    &:focus {
+        @include wdi-input-focus;
     }
 }
 
-// 4d. Autocomplete & Dropdown Menus (Many2One, SearchBar, SelectMenu)
-.o-autocomplete--dropdown-menu,
-.o_searchview_autocomplete {
-    border-color: var(--wdi-input-border);
-}
-
-// 4e. SearchBar (`web.SearchBar`)
+// 4d. SearchBar (`web.SearchBar`)
 .o_web_client .o_searchview.form-control {
     @include wdi-input-surface;
 
@@ -315,7 +233,7 @@
     }
 }
 
-// 4f. Record Title Inputs (`.oe_title`)
+// 4e. Record Title Inputs (`.oe_title`)
 .o_form_view .oe_title {
     input.o_input,
     textarea.o_input {
@@ -332,20 +250,12 @@
         .o-wysiwyg .note-editable,
         .odoo-editor-editable[contenteditable="true"] {
             background-color: var(--wdi-editor-bg);
-            border: $input-border-width solid var(--wdi-input-border);
             border-radius: $wdi-input-border-radius;
             padding: 8px 10px;
             transition: $wdi-input-transition;
 
-            &:hover:not(:focus) {
-                border-color: var(--wdi-input-border-hover);
-            }
-
             &:focus {
                 background-color: var(--wdi-editor-bg-focus);
-                border-color: var(--wdi-input-border-focus);
-                box-shadow: 0 0 0 2px var(--wdi-input-focus-ring);
-                outline: none;
             }
         }
 
@@ -360,21 +270,6 @@
         }
     }
 
-    // Override `form_controller.scss` rule that hides notebook HTML editor border
-    .o_form_view .o_notebook > .tab-content > .tab-pane > .o_field_html:not(.o_readonly_modifier) .note-editable {
-        border: $input-border-width solid var(--wdi-input-border);
-        border-radius: $wdi-input-border-radius;
-
-        &:hover:not(:focus) {
-            border-color: var(--wdi-input-border-hover);
-        }
-
-        &:focus {
-            border-color: var(--wdi-input-border-focus);
-            box-shadow: 0 0 0 2px var(--wdi-input-focus-ring);
-        }
-    }
-
     // Invalid HTML editor state
     .o_field_html.o_field_invalid:not(.o_readonly_modifier) {
         .o-wysiwyg .note-editable,
@@ -382,7 +277,7 @@
             @include wdi-input-invalid;
 
             &:focus {
-                @include wdi-input-invalid-focus;
+                @include wdi-input-invalid;
             }
         }
     }
@@ -391,28 +286,11 @@
     .o-mail-Composer {
         --mail-Composer-bg: var(--wdi-input-bg);
     }
-
-    .o-mail-Composer-inputContainer {
-        border-color: var(--wdi-input-border);
-        transition: $wdi-input-transition;
-
-        &:hover:not(:focus-within) {
-            border-color: var(--wdi-input-border-hover);
-        }
-
-        &:focus-within {
-            border-color: var(--wdi-input-border-focus);
-            box-shadow: 0 0 0 2px var(--wdi-input-focus-ring);
-        }
-    }
 }
 
 // -----------------------------------------------------------------------------
 // 6. Editable List Views & One2Many / Many2Many Tables
 // -----------------------------------------------------------------------------
-// `list_renderer.scss` resets `.o_input` to borderless/transparent on selected
-// rows. Restore compact elevated styling exclusively for editable cells so
-// users can see at a glance which columns in the active row accept input.
 .o_list_renderer .o_list_table .o_data_row.o_selected_row > .o_data_cell {
     > .o_field_widget:not(.o_readonly_modifier):not(.o_invisible_modifier) {
         input.o_input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
@@ -421,21 +299,12 @@
         button.o_input,
         .o_tags_input.o_input {
             background-color: var(--wdi-list-input-bg);
-            border: $input-border-width solid var(--wdi-input-border);
             border-radius: $wdi-input-border-radius-sm;
             padding: 1px 4px;
-            color: var(--wdi-input-color);
-
-            &:hover:not(:focus):not(:focus-within) {
-                border-color: var(--wdi-input-border-hover);
-            }
 
             &:focus,
             &:focus-within {
                 background-color: var(--wdi-list-input-bg-focus);
-                border-color: var(--wdi-input-border-focus);
-                box-shadow: 0 0 0 1px var(--wdi-input-focus-ring);
-                outline: none;
             }
         }
 
@@ -445,7 +314,7 @@
             padding-right: 16px;
         }
 
-        // Keep nested tags input inside list view flat inside its outer box
+        // Keep nested tags input inside list view transparent inside its outer surface
         .o_tags_input.o_input .o_field_many2many_selection .o_input {
             @include wdi-input-inner-reset;
         }
@@ -454,7 +323,6 @@
     // Monetary field inside an editable list row
     &.o_list_monetary > .o_field_monetary:not(.o_readonly_modifier) > div:has(> input.o_input) {
         background-color: var(--wdi-list-input-bg);
-        border: $input-border-width solid var(--wdi-input-border);
         border-radius: $wdi-input-border-radius-sm;
         padding: 1px 4px;
 
@@ -465,15 +333,6 @@
 
         &:focus-within {
             background-color: var(--wdi-list-input-bg-focus);
-            border-color: var(--wdi-input-border-focus);
-            box-shadow: 0 0 0 1px var(--wdi-input-focus-ring);
-        }
-    }
-
-    // Preserve required & invalid visual feedback on active list cells
-    &.o_required_modifier:not(.o_readonly_modifier):not(.o_invalid_cell) {
-        > .o_field_widget .o_input:not(:focus):not(:focus-within) {
-            @include wdi-input-required;
         }
     }
 
@@ -483,7 +342,7 @@
 
             &:focus,
             &:focus-within {
-                @include wdi-input-invalid-focus;
+                @include wdi-input-invalid;
             }
         }
     }
