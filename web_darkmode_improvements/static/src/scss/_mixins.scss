@@ -1,9 +1,11 @@
 // =============================================================================
-// Dark Mode UI Improvements - Reusable SCSS Mixins
+// UI Improvements - Reusable SCSS Mixins (Light & Dark Mode via CSS Variables)
 // =============================================================================
 
-// Applies the standard elevated dark-mode surface to an editable control
-// without altering existing sizing or layout spacing.
+// Applies the standard elevated surface to an editable control without
+// altering existing sizing or layout spacing. Uses `--wdi-*` custom properties
+// so Light Mode (`_variables.scss`) and Dark Mode (`_variables.dark.scss`)
+// share one zero-duplication stylesheet.
 @mixin wdi-input-surface($bg: var(--wdi-input-bg), $border: var(--wdi-input-border), $radius: $wdi-input-border-radius) {
     background-color: $bg;
     border: $input-border-width solid $border;

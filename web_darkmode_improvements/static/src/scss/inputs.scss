@@ -1,10 +1,12 @@
 // =============================================================================
-// Dark Mode UI Improvements - Editable Input Fields (Odoo 19 Enterprise)
+// UI Improvements - Editable Input Fields (Odoo 19 Enterprise, Light & Dark)
 // =============================================================================
-// Loaded exclusively inside `web.assets_web_dark`.
-// Elevates editable form controls subtly above `$o-view-background-color` so
-// users can immediately distinguish editable inputs from readonly values across
-// all Odoo modules, dialogs, widgets, and editable list views without altering
+// Loaded in `web.assets_web` so editable input styling applies consistently in
+// both Light Mode (via `_variables.scss`) and Dark Mode (via
+// `_variables.dark.scss` inside `web.assets_web_dark`), while never leaking
+// into print, portal/website, or PDF report bundles.
+// Distinguishes editable inputs cleanly from flat readonly values across all
+// Odoo modules, dialogs, widgets, and editable list views without altering
 // existing layouts or field dimensions.
 
 // -----------------------------------------------------------------------------
@@ -185,13 +187,13 @@
         }
     }
 
-    // Ensure native `<select>` popups stay dark and readable across browsers
+    // Ensure native `<select>` popups stay harmonious and readable across browsers
     select.o_input,
     select.form-select,
     select.form-control {
         option,
         optgroup {
-            background-color: $wdi-dropdown-surface-bg;
+            background-color: var(--wdi-dropdown-surface-bg);
             color: var(--wdi-input-color);
         }
     }

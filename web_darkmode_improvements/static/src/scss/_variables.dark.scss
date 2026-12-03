@@ -1,60 +1,55 @@
 // =============================================================================
-// Dark Mode UI Improvements - Centralized Color & Surface Variables (Odoo 19)
+// Dark Mode UI Improvements - Centralized Dark Mode Color & Surface Variables
 // =============================================================================
-// Loaded exclusively inside `web.assets_web_dark` (never in light mode, portal,
-// or report bundles). All custom tokens are derived from native Odoo 19 dark
-// mode variables with `!default` so deployments can fine-tune colors in one
-// place.
+// Loaded exclusively inside `web.assets_web_dark` (after `web.assets_web`,
+// never in Light Mode, print, portal, or report bundles).
+// Overrides the `:root` `--wdi-input-*` custom properties defined by
+// `_variables.scss` and provides the `--wdi-email-*` readability palette.
 
 // -----------------------------------------------------------------------------
-// 1. Editable Input Surfaces & States
+// 1. Editable Input Surfaces & States (Dark Mode)
 // -----------------------------------------------------------------------------
 // Form sheets, dialogs, and cards render on `$o-view-background-color` (dark
 // slate in Odoo 19 Enterprise dark mode). Mixing a small percentage of
 // `$o-gray-900` (near-white in dark mode) lifts editable controls clearly above
 // the surrounding surface while staying faithful to Odoo's native dark palette.
-$wdi-input-bg: mix($o-gray-900, $o-view-background-color, 8%) !default;
-$wdi-input-bg-hover: mix($o-gray-900, $o-view-background-color, 11%) !default;
-$wdi-input-bg-focus: mix($o-gray-900, $o-view-background-color, 13%) !default;
-$wdi-input-bg-disabled: mix($o-gray-900, $o-view-background-color, 3%) !default;
-$wdi-input-bg-invalid: mix($o-danger, $wdi-input-bg, 14%) !default;
+$wdi-dark-input-bg: mix($o-gray-900, $o-view-background-color, 8%) !default;
+$wdi-dark-input-bg-hover: mix($o-gray-900, $o-view-background-color, 11%) !default;
+$wdi-dark-input-bg-focus: mix($o-gray-900, $o-view-background-color, 13%) !default;
+$wdi-dark-input-bg-disabled: mix($o-gray-900, $o-view-background-color, 3%) !default;
+$wdi-dark-input-bg-invalid: mix($o-danger, $wdi-dark-input-bg, 14%) !default;
 
 // Slightly softer elevation for large rich-text editors so long-form reading
 // (e.g. Helpdesk ticket descriptions) remains comfortable on the eyes.
-$wdi-editor-bg: mix($o-gray-900, $o-view-background-color, 5%) !default;
-$wdi-editor-bg-focus: mix($o-gray-900, $o-view-background-color, 7%) !default;
+$wdi-dark-editor-bg: mix($o-gray-900, $o-view-background-color, 5%) !default;
+$wdi-dark-editor-bg-focus: mix($o-gray-900, $o-view-background-color, 7%) !default;
 
 // Compact input elevation inside active editable list view rows.
-$wdi-list-input-bg: mix($o-gray-900, $o-view-background-color, 9%) !default;
-$wdi-list-input-bg-focus: mix($o-gray-900, $o-view-background-color, 13%) !default;
+$wdi-dark-list-input-bg: mix($o-gray-900, $o-view-background-color, 9%) !default;
+$wdi-dark-list-input-bg-focus: mix($o-gray-900, $o-view-background-color, 13%) !default;
 
 // Borders
-$wdi-input-border: mix($o-gray-900, $o-view-background-color, 20%) !default;
-$wdi-input-border-hover: mix($o-gray-900, $o-view-background-color, 32%) !default;
-$wdi-input-border-focus: $o-action !default;
-$wdi-input-border-required: $o-input-border-required !default;
-$wdi-input-border-invalid: $o-danger !default;
-$wdi-input-border-disabled: rgba($o-gray-900, 0.10) !default;
+$wdi-dark-input-border: mix($o-gray-900, $o-view-background-color, 20%) !default;
+$wdi-dark-input-border-hover: mix($o-gray-900, $o-view-background-color, 32%) !default;
+$wdi-dark-input-border-focus: $o-action !default;
+$wdi-dark-input-border-required: $o-input-border-required !default;
+$wdi-dark-input-border-invalid: $o-danger !default;
+$wdi-dark-input-border-disabled: rgba($o-gray-900, 0.10) !default;
 
 // Subtle focus rings (no heavy shadows)
-$wdi-input-focus-ring: rgba($o-action, 0.28) !default;
-$wdi-input-focus-ring-invalid: rgba($o-danger, 0.30) !default;
+$wdi-dark-input-focus-ring: rgba($o-action, 0.28) !default;
+$wdi-dark-input-focus-ring-invalid: rgba($o-danger, 0.30) !default;
 
 // Text & placeholder contrast inside inputs
-$wdi-input-color: $o-main-text-color !default;
-$wdi-input-placeholder-color: rgba($o-main-text-color, 0.50) !default;
-$wdi-input-disabled-color: rgba($o-main-text-color, 0.52) !default;
-
-// Geometry (matches native Odoo 19 radii and transition feel)
-$wdi-input-border-radius: $o-border-radius !default;
-$wdi-input-border-radius-sm: $o-border-radius-sm !default;
-$wdi-input-transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease !default;
+$wdi-dark-input-color: $o-main-text-color !default;
+$wdi-dark-input-placeholder-color: rgba($o-main-text-color, 0.50) !default;
+$wdi-dark-input-disabled-color: rgba($o-main-text-color, 0.52) !default;
 
 // Native select option / dropdown surface contrast
-$wdi-dropdown-surface-bg: mix($o-gray-900, $o-view-background-color, 6%) !default;
+$wdi-dark-dropdown-surface-bg: mix($o-gray-900, $o-view-background-color, 6%) !default;
 
 // -----------------------------------------------------------------------------
-// 2. Incoming HTML Email & Chatter Readability Palette
+// 2. Incoming HTML Email & Chatter Readability Palette (Dark Mode Only)
 // -----------------------------------------------------------------------------
 $wdi-email-text-color: #e6eaf0 !default;
 $wdi-email-text-muted: #b4bcc8 !default;
@@ -68,33 +63,33 @@ $wdi-email-quote-border: rgba($o-action, 0.55) !default;
 $wdi-email-ellipsis-bg: mix($o-gray-900, $o-view-background-color, 16%) !default;
 $wdi-email-ellipsis-bg-hover: mix($o-gray-900, $o-view-background-color, 24%) !default;
 
-// Expose centralized CSS custom properties so JS-assisted dark-mode email
-// adaptation (Shadow DOM / iframes / dynamic rules) shares the exact same
-// single source of truth as SCSS.
+// Override `:root` CSS custom properties with Dark Mode values and expose
+// email readability tokens for JS-assisted Shadow DOM / iframe adaptation.
 :root {
-    --wdi-input-bg: #{$wdi-input-bg};
-    --wdi-input-bg-hover: #{$wdi-input-bg-hover};
-    --wdi-input-bg-focus: #{$wdi-input-bg-focus};
-    --wdi-input-bg-disabled: #{$wdi-input-bg-disabled};
-    --wdi-input-bg-invalid: #{$wdi-input-bg-invalid};
-    --wdi-editor-bg: #{$wdi-editor-bg};
-    --wdi-editor-bg-focus: #{$wdi-editor-bg-focus};
-    --wdi-list-input-bg: #{$wdi-list-input-bg};
-    --wdi-list-input-bg-focus: #{$wdi-list-input-bg-focus};
+    --wdi-input-bg: #{$wdi-dark-input-bg};
+    --wdi-input-bg-hover: #{$wdi-dark-input-bg-hover};
+    --wdi-input-bg-focus: #{$wdi-dark-input-bg-focus};
+    --wdi-input-bg-disabled: #{$wdi-dark-input-bg-disabled};
+    --wdi-input-bg-invalid: #{$wdi-dark-input-bg-invalid};
+    --wdi-editor-bg: #{$wdi-dark-editor-bg};
+    --wdi-editor-bg-focus: #{$wdi-dark-editor-bg-focus};
+    --wdi-list-input-bg: #{$wdi-dark-list-input-bg};
+    --wdi-list-input-bg-focus: #{$wdi-dark-list-input-bg-focus};
 
-    --wdi-input-border: #{$wdi-input-border};
-    --wdi-input-border-hover: #{$wdi-input-border-hover};
-    --wdi-input-border-focus: #{$wdi-input-border-focus};
-    --wdi-input-border-required: #{$wdi-input-border-required};
-    --wdi-input-border-invalid: #{$wdi-input-border-invalid};
-    --wdi-input-border-disabled: #{$wdi-input-border-disabled};
+    --wdi-input-border: #{$wdi-dark-input-border};
+    --wdi-input-border-hover: #{$wdi-dark-input-border-hover};
+    --wdi-input-border-focus: #{$wdi-dark-input-border-focus};
+    --wdi-input-border-required: #{$wdi-dark-input-border-required};
+    --wdi-input-border-invalid: #{$wdi-dark-input-border-invalid};
+    --wdi-input-border-disabled: #{$wdi-dark-input-border-disabled};
 
-    --wdi-input-focus-ring: #{$wdi-input-focus-ring};
-    --wdi-input-focus-ring-invalid: #{$wdi-input-focus-ring-invalid};
+    --wdi-input-focus-ring: #{$wdi-dark-input-focus-ring};
+    --wdi-input-focus-ring-invalid: #{$wdi-dark-input-focus-ring-invalid};
 
-    --wdi-input-color: #{$wdi-input-color};
-    --wdi-input-placeholder-color: #{$wdi-input-placeholder-color};
-    --wdi-input-disabled-color: #{$wdi-input-disabled-color};
+    --wdi-input-color: #{$wdi-dark-input-color};
+    --wdi-input-placeholder-color: #{$wdi-dark-input-placeholder-color};
+    --wdi-input-disabled-color: #{$wdi-dark-input-disabled-color};
+    --wdi-dropdown-surface-bg: #{$wdi-dark-dropdown-surface-bg};
 
     --wdi-surface-bg: #{$o-view-background-color};
     --wdi-email-text: #{$wdi-email-text-color};

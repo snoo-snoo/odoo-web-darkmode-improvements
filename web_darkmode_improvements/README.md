@@ -1,6 +1,9 @@
 # Dark Mode UI Improvements (`web_darkmode_improvements`)
 
-Eigenständiges, wartbares UI-Modul für **Odoo 19 Enterprise** (Odoo.sh), das den nativen Odoo Dark Mode systemweit um zwei zentrale Qualitätsverbesserungen erweitert – ohne Auswirkungen auf den Light Mode, ohne Datenbank-Änderungen und ohne Core-Patches.
+Eigenständiges, wartbares UI-Modul für **Odoo 19 Enterprise** (Odoo.sh), das Odoo systemweit um zwei zentrale Qualitätsverbesserungen erweitert – ohne Datenbank-Änderungen und ohne Core-Patches:
+
+1. **Lesbarkeit eingehender HTML-E-Mails im Dark Mode** (Chatter & HTML-Felder, ohne Auswirkung auf Light Mode oder ausgehende E-Mails)
+2. **Verbesserter Kontrast editierbarer Eingabefelder** (sowohl im **Light Mode** als auch im **Dark Mode**)
 
 - **Autor:** Michael Plöckinger, MPI GmbH ([mpi-erp.at](https://mpi-erp.at))
 - **Version:** `19.0.1.0.0`
@@ -36,15 +39,12 @@ Eigenständiges, wartbares UI-Modul für **Odoo 19 Enterprise** (Odoo.sh), das d
   - **Keine Veränderung gespeicherter Datenbankinhalte**: Im editierbaren HTML-Editor werden keinerlei DOM-Attribute oder Inline-Styles am Inhalt mutiert; stattdessen werden dynamische, deduplizierte CSS-Regeln im `<head>` erzeugt.
   - **Ausgehende E-Mails bleiben 100 % unberührt**: E-Mail-Composer (`mail.compose.message`), E-Mail-Vorlagen (`mail.template`), Massenmailings (`mass_mailing`) sowie der Chatter-Antwort-Composer (`.o-mail-Composer`) sind explizit ausgeschlossen.
 
-### 1.2 Verbesserter Kontrast editierbarer Eingabefelder
+### 1.2 Verbesserter Kontrast editierbarer Eingabefelder (Light Mode & Dark Mode)
 
-- Alle editierbaren Eingabefelder erhalten im Dark Mode einen dezent helleren Hintergrund als die umgebende Formular-/Dialogfläche (`$o-view-background-color`), kombiniert mit einer subtilen Umrandung und klaren Zuständen:
-  - **Standard (editierbar):** leicht angehobene Fläche + dezenter Rahmen
-  - **Hover:** leicht hellere Fläche + klarerer Rahmen
-  - **Focus:** dezent aufgehellte Fläche + Odoo-Aktionsfarbe als Fokus-Rahmen und weicher Fokus-Ring
-  - **Required (`.o_required_modifier`):** deutliche untere Pflichtfeld-Akzentlinie
-  - **Invalid (`.o_field_invalid` / `.is-invalid`):** dezente Fehler-Tönung + Danger-Rahmen & Fokus-Ring
-  - **Disabled:** visuell zurückgenommen, gedimmte Schrift
+- Alle editierbaren Eingabefelder erhalten sowohl im **Light Mode** als auch im **Dark Mode** einen dezent abgesetzten Hintergrund gegenüber der umgebenden Formular-/Dialogfläche (`$o-view-background-color`), kombiniert mit einer subtilen Umrandung und klaren Zuständen:
+  - **Light Mode:** weicher, heller Neutralton (`#f4f5f5`) auf weißer Formularfläche (`#ffffff`) mit dezentem Rahmen, bei Fokus klar weiß (`#ffffff`) mit Odoo-Aktionsfarbe & Fokus-Ring.
+  - **Dark Mode:** dezent aufgehellte Fläche (`#353944`) auf dunkler Formularfläche (`#262a36`) mit feinem Rahmen und klarem Fokus-Zustand.
+  - **Zustände:** Standard (editierbar), Hover, Focus, Required (`.o_required_modifier`), Invalid (`.o_field_invalid` / `.is-invalid`) und Disabled.
 - **Readonly-Felder bleiben flach** (kein unnötiger Rahmen oder Kasten-Effekt).
 - **Vollständige Abdeckung aller Feldtypen & Ansichten:**
   - Text, Textarea, Numerisch, Monetary (inkl. Overlay-Wrapper ohne Doppelrahmen)
@@ -91,10 +91,11 @@ web_darkmode_improvements/
 ├── static/
 │   ├── src/
 │   │   ├── scss/
-│   │   │   ├── _variables.dark.scss        # Zentrale Farb- & Surface-Tokens ($wdi-* & --wdi-*)
-│   │   │   ├── _mixins.dark.scss           # Wiederverwendbare SCSS-Mixins für Input-Zustände
-│   │   │   ├── inputs.dark.scss            # Systemweites Styling editierbarer Eingabefelder
-│   │   │   └── email_readability.dark.scss # Zero-Flash-CSS-Basis für HTML-E-Mails & Chatter
+│   │   │   ├── _variables.scss             # Zentrale Light-Mode-Input-Tokens ($wdi-light-* & --wdi-*)
+│   │   │   ├── _mixins.scss                # Wiederverwendbare SCSS-Mixins (Light & Dark via var(--wdi-*))
+│   │   │   ├── inputs.scss                 # Systemweites Styling editierbarer Eingabefelder (Light & Dark)
+│   │   │   ├── _variables.dark.scss        # Zentrale Dark-Mode-Tokens ($wdi-dark-* & --wdi-email-*)
+│   │   │   └── email_readability.dark.scss # Zero-Flash-CSS-Basis für HTML-E-Mails & Chatter (nur Dark)
 │   │   └── js/
 │   │       ├── darkmode_color_utils.js     # Reine Farbanalyse & WCAG-2.1-Kontrastlogik
 │   │       └── darkmode_email_readability.js # Odoo-19-Service für Shadow DOM, iframes & Inline-CSS
@@ -102,44 +103,48 @@ web_darkmode_improvements/
 │       └── darkmode_color_utils.test.js    # Odoo-19-Hoot-Unit-Tests für die Farblogik
 └── tests/
     ├── __init__.py
-    └── test_assets.py                      # Python-Tests für Bundle-Isolation (Dark vs. Light/Report)
+    └── test_assets.py                      # Python-Tests für Bundle-Isolation (Light/Dark/Print/Report)
 ```
 
 ---
 
 ## 4. Zentrale Farb- & Kontrastkonfiguration
 
-Alle Farben, Flächenabstufungen, Rahmen, Fokus-Ringe und E-Mail-Kontrastwerte sind zentral in `static/src/scss/_variables.dark.scss` definiert und werden aus den nativen Odoo-19-Dark-Mode-Variablen (`$o-view-background-color`, `$o-gray-900`, `$o-action`, `$o-danger`, `$o-main-text-color`) abgeleitet.
+Alle Farben, Flächenabstufungen, Rahmen, Fokus-Ringe und E-Mail-Kontrastwerte sind zentral definiert und aus den nativen Odoo-19-Variablen (`$o-view-background-color`, `$o-gray-900`, `$o-action`, `$o-danger`, `$o-main-text-color`) abgeleitet:
 
-Zusätzlich werden alle Tokens als CSS Custom Properties (`--wdi-*`) auf `:root` exportiert, sodass die JavaScript-E-Mail-Lesbarkeitslogik exakt dieselbe Farbpalette verwendet (Single Source of Truth):
+- **Light Mode:** `static/src/scss/_variables.scss` (`$wdi-light-*`, geladen in `web.assets_web`)
+- **Dark Mode:** `static/src/scss/_variables.dark.scss` (`$wdi-dark-*` & `$wdi-email-*`, geladen in `web.assets_web_dark`)
 
-| Token | Zweck | Standard-Ableitung (Odoo 19 Dark) |
+Beide Dateien exportieren die einheitlichen CSS Custom Properties (`--wdi-*`) auf `:root`, sodass `inputs.scss` ohne CSS-Duplizierung in beiden Modi greift und die JavaScript-E-Mail-Lesbarkeitslogik exakt dieselbe Farbpalette verwendet (Single Source of Truth):
+
+| CSS-Token (`:root`) | Light Mode (`_variables.scss`) | Dark Mode (`_variables.dark.scss`) |
 | --- | --- | --- |
-| `$wdi-input-bg` / `--wdi-input-bg` | Editierbarer Eingabefeld-Hintergrund | `mix($o-gray-900, $o-view-background-color, 8%)` |
-| `$wdi-input-bg-hover` / `--wdi-input-bg-hover` | Hover-Hintergrund | `mix($o-gray-900, $o-view-background-color, 11%)` |
-| `$wdi-input-bg-focus` / `--wdi-input-bg-focus` | Fokus-Hintergrund | `mix($o-gray-900, $o-view-background-color, 13%)` |
-| `$wdi-input-bg-disabled` / `--wdi-input-bg-disabled` | Deaktiviertes Eingabefeld | `mix($o-gray-900, $o-view-background-color, 3%)` |
-| `$wdi-input-bg-invalid` / `--wdi-input-bg-invalid` | Ungültiges Feld | `mix($o-danger, $wdi-input-bg, 14%)` |
-| `$wdi-editor-bg` / `--wdi-editor-bg` | Hintergrund großer HTML-Editoren | `mix($o-gray-900, $o-view-background-color, 5%)` |
-| `$wdi-input-border` / `--wdi-input-border` | Standard-Rahmen | `mix($o-gray-900, $o-view-background-color, 20%)` |
-| `$wdi-input-border-hover` / `--wdi-input-border-hover` | Hover-Rahmen | `mix($o-gray-900, $o-view-background-color, 32%)` |
-| `$wdi-input-border-focus` / `--wdi-input-border-focus` | Fokus-Rahmen | `$o-action` |
-| `$wdi-email-text-color` / `--wdi-email-text` | E-Mail-Standardtext im Dark Mode | `#e6eaf0` |
-| `$wdi-email-text-muted` / `--wdi-email-text-muted` | Gedimmter Text (Signaturen, Zitate) | `#b4bcc8` |
-| `$wdi-email-link-color` / `--wdi-email-link` | E-Mail-Linkfarbe | `#7cc4fa` |
+| `--wdi-input-bg` | `mix($o-gray-900, $o-view-background-color, 4.5%)` | `mix($o-gray-900, $o-view-background-color, 8%)` |
+| `--wdi-input-bg-hover` | `mix($o-gray-900, $o-view-background-color, 7%)` | `mix($o-gray-900, $o-view-background-color, 11%)` |
+| `--wdi-input-bg-focus` | `$o-view-background-color` (`#ffffff`) | `mix($o-gray-900, $o-view-background-color, 13%)` |
+| `--wdi-input-bg-disabled` | `mix($o-gray-900, $o-view-background-color, 6%)` | `mix($o-gray-900, $o-view-background-color, 3%)` |
+| `--wdi-input-bg-invalid` | `mix($o-danger, $o-view-background-color, 8%)` | `mix($o-danger, $wdi-dark-input-bg, 14%)` |
+| `--wdi-editor-bg` | `mix($o-gray-900, $o-view-background-color, 3%)` | `mix($o-gray-900, $o-view-background-color, 5%)` |
+| `--wdi-input-border` | `mix($o-gray-900, $o-view-background-color, 18%)` | `mix($o-gray-900, $o-view-background-color, 20%)` |
+| `--wdi-input-border-hover` | `mix($o-gray-900, $o-view-background-color, 30%)` | `mix($o-gray-900, $o-view-background-color, 32%)` |
+| `--wdi-input-border-focus` | `$o-action` | `$o-action` |
+| `--wdi-email-text` | *(nur Dark Mode)* | `#e6eaf0` |
+| `--wdi-email-text-muted` | *(nur Dark Mode)* | `#b4bcc8` |
+| `--wdi-email-link` | *(nur Dark Mode)* | `#7cc4fa` |
 
-Für kundenspezifische Anpassungen genügt das Überschreiben einzelner `!default`-Variablen in einem nachgelagerten Dark-SCSS oder direkt in `_variables.dark.scss`.
+Für kundenspezifische Anpassungen genügt das Überschreiben einzelner `!default`-Variablen (`$wdi-light-*` bzw. `$wdi-dark-*`).
 
 ---
 
 ## 5. Technische Architektur & Entscheidungen
 
-### Warum zwei getrennte Asset-Bundles (`web.assets_web_dark` + `web.assets_backend`)?
+### Asset-Bundle-Aufteilung (`web.assets_web` + `web.assets_web_dark` + `web.assets_backend`)
 
-In Odoo 19 (`web/views/webclient_templates.xml`) wird `web.assets_web_dark` im Backend über `<t t-call-assets="web.assets_web_dark" media="screen" t-js="false"/>` geladen – also **ausschließlich für CSS** und **nur bei aktivem Dark Mode** (`color_scheme == 'dark'`).
+In Odoo 19 (`web/views/webclient_templates.xml`) wird im Light Mode `web.assets_web` (CSS) geladen und im Dark Mode `web.assets_web_dark` (CSS), wobei `web.assets_web_dark` zunächst `web.assets_web` inkludiert und anschließend alle `*.dark.scss`-Dateien lädt:
 
-1. **Alle SCSS-Dateien liegen in `web.assets_web_dark`**: Im Light Mode, auf Website/Portal-Seiten und in PDF-/QWeb-Reports wird keine einzige CSS-Regel dieses Moduls ausgeliefert.
-2. **Die JavaScript-Dateien liegen in `web.assets_backend`**: Ein sauberer Odoo-19-Service (`registry.category("services").add("web_darkmode_email_readability", ...)`) prüft sofort beim Start `cookie.get("color_scheme") === "dark"`. Im Light Mode startet der Service als **reiner No-Op** (kein Observer, kein DOM-Scan, kein Overhead).
+1. **Gemeinsame Input-Styles (`_variables.scss`, `_mixins.scss`, `inputs.scss`) liegen in `web.assets_web`**: Dadurch greifen die editierbaren Eingabefeld-Hintergründe ohne Regel-Duplizierung sowohl im **Light Mode** als auch im **Dark Mode** – und landen **nicht** in `web.assets_web_print`, `web.assets_frontend` oder `web.report_assets_common`.
+2. **Dark-Mode-Tokens & E-Mail-Lesbarkeit (`_variables.dark.scss`, `email_readability.dark.scss`) liegen exklusiv in `web.assets_web_dark`**: Sie überschreiben im Dark Mode die `:root`-Variablen (`--wdi-input-*`) und aktivieren die HTML-E-Mail-Lesbarkeitsregeln ausschließlich im Dark Mode.
+3. **Die JavaScript-Dateien liegen in `web.assets_backend`**: Der Odoo-19-Service (`web_darkmode_email_readability`) prüft sofort `cookie.get("color_scheme") === "dark"` und bleibt im Light Mode ein **reiner No-Op** (kein Observer, kein DOM-Scan, kein Overhead).
 
 ### Warum reicht reines CSS für eingehende HTML-E-Mails in Odoo 19 nicht aus?
 
@@ -197,7 +202,7 @@ Die Analyse des Odoo-19-Quellcodes zeigt drei reale Rendering-Pfade für eingehe
 12. **Einstellungen (`res.config.settings`) & Mobile/Schmales Fenster:**
     Einstellungen öffnen und Browser auf `< 768px` verkleinern: Kein Überlauf, keine abgeschnittenen Rahmen.
 13. **Dark ↔ Light Mode Wechsel:**
-    Über das Benutzermenü mehrfach zwischen Dark Mode und Light Mode umschalten. Im Light Mode muss Odoo 100 % unverändert aussehen (kein dunkler Rest, keine verschobenen Rahmen).
+    Über das Benutzermenü mehrfach zwischen Dark Mode und Light Mode umschalten. In beiden Modi heben sich editierbare Eingabefelder sauber und harmonisch vom Hintergrund ab (im Light Mode dezenter heller Neutralton, bei Fokus weiß; im Dark Mode dezent aufgehellter Dunkelton), während eingehende E-Mail-Anpassungen ausschließlich im Dark Mode aktiv sind.
 14. **Saubere Deinstallation:**
     Modul deinstallieren und Seite neu laden: Nativer Odoo Dark Mode ist wieder im Originalzustand, ohne Fehler in der Browser-Konsole.
 
@@ -213,5 +218,5 @@ Die Analyse des Odoo-19-Quellcodes zeigt drei reale Rendering-Pfade für eingehe
   Bilder (`<img>`) werden absichtlich **nicht** pauschal invertiert, da eine pauschale `filter: invert()`-Regel Fotos, Produktbilder und Firmenlogos zerstören würde. Dunkle PNG-Logos mit transparentem Hintergrund können daher auf dunklem Hintergrund kontrastarm erscheinen (gleiches Verhalten wie in Apple Mail, Outlook Dark Mode und Gmail Dark Mode).
 - **Stark angepasste Drittanbieter-Themes:**
   Überschreibt ein externes Backend-Theme die nativen Odoo-Dark-Variablen (`$o-view-background-color`, `$o-gray-900`, `$o-action`), passen sich die `$wdi-*`-Werte automatisch an. Sollte ein Drittmodul statische Hardcoded-Farben auf `.o_input` setzen, lassen sich die Tokens zentral in `_variables.dark.scss` nachjustieren.
-- **Kein Einfluss auf Website / Portal / PDF-Reports:**
-  Alle SCSS-Dateien sind strikt auf `web.assets_web_dark` beschränkt; Portal-Nutzer, Website-Besucher und PDF-Berichte bleiben unberührt.
+- **Kein Einfluss auf Website / Portal / PDF-Reports / Druck:**
+  Die gemeinsamen Input-SCSS-Dateien liegen in `web.assets_web`, die Dark-Mode-E-Mail-Dateien exklusiv in `web.assets_web_dark`; Druckansichten (`web.assets_web_print`), Portal-Nutzer, Website-Besucher und PDF-Berichte bleiben unberührt.
